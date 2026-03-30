@@ -1,0 +1,105 @@
+create database bankk
+use bankk
+
+create table branch(
+	b_name varchar(20) primary key,
+	b_city varchar(20),
+	assets real
+);
+
+create table account(
+	acc_no int primary key,
+	b_name varchar(20),
+	balance real,
+	foreign key(b_name) references branch(b_name)
+);
+
+create table customer(
+	c_name varchar(20) primary key,
+	c_street varchar(20),
+	c_city varchar(20)
+);
+
+create table depositor(
+	c_name varchar(20),
+	acc_no int,
+	primary key(c_name, acc_no),
+	foreign key(c_name) references customer(c_name),
+	foreign key(acc_no) references account(acc_no)
+);
+
+insert into branch values('branch1', 'udupi', 10000);
+insert into branch values('branch2', 'udupi', 40000);
+insert into branch values('branch3', 'manglore', 70000);
+insert into branch values('branch4', 'mulki', 50000);
+insert into branch values('branch5', 'surathkal', 70000);
+select * from branch
+
+insert into account values(101, 'branch1', 3000);
+insert into account values(102, 'branch2', 4000);
+insert into account values(103, 'branch3', 5000);
+insert into account values(104, 'branch4', 6000);
+insert into account values(105, 'branch5', 7000);
+select * from account
+
+insert into customer values('srujan', 'street1', 'udupi');
+insert into customer values('karthik', 'street2', 'manglore');
+insert into customer values('stephen','street3', 'mulki');
+select * from customer
+
+insert into depositor values('srujan', 101);
+insert into depositor values('srujan', 102); 
+insert into depositor values('srujan', 103); 
+insert into depositor values('srujan', 104); 
+insert into depositor values('srujan', 105); 
+insert into depositor values('stephen',101);
+insert into depositor values('karthik', 101);
+insert into depositor values('karthik', 102);
+select * from depositor
+
+
+-- Find all the customers who have atleast 2 accounts at all the branches located in a specific city.
+SELECT c.c_name
+FROM customer c
+WHERE NOT EXISTS (
+    SELECT b.b_name
+    FROM branch b
+    WHERE b.b_city = 'udupi'
+    AND b.b_name NOT IN (
+        SELECT a.b_name
+        FROM account a, depositor d
+        WHERE a.acc_no = d.acc_no
+        AND d.c_name = c.c_name
+        AND a.b_name = b.b_name
+        GROUP BY a.b_name
+        HAVING COUNT(*) >= 2
+    )
+);
+
+select c.c_name
+from customer c, depositor d, account a, branch b
+where c.c_name=d.c_name
+and a.acc_no=d.acc_no
+and b.b_name=a.b_name
+and b.b_city='udupi'
+group by c.c_name
+having count(a.acc_no) >= 2
+
+-- Find all the customers who have accounts in atleast 1 branch located in all the cities
+SELECT c.c_name
+FROM account a, depositor d, customer c, branch b
+WHERE a.acc_no = d.acc_no
+AND c.c_name = d.c_name
+AND b.b_name = a.b_name
+GROUP BY c.c_name
+having count(distinct b.b_city)=(select count(distinct b_city) from branch)
+
+-- Find all the customers who have accounts in atleast 2 branches located in a specific city.
+select c.c_name
+from customer c, depositor d, account a, branch b
+where c.c_name=d.c_name
+and a.acc_no=d.acc_no
+and b.b_name=a.b_name
+and b.b_city='udupi'
+group by c.c_name
+having count(a.acc_no) >= 2

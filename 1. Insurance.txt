@@ -1,0 +1,98 @@
+create database practice1;
+use practice1;
+
+create table person (
+	driver_id varchar (20) primary key,
+	fname varchar (20),
+	addresss varchar(20)
+)
+
+create table car(	
+	reg_no varchar(20) primary key,
+	modell varchar(20),
+	yearr date
+)
+
+create table accident (
+	rep_no int primary key,
+	acc_date date,
+	locationn varchar(20)
+)
+
+create table owns (
+	driver_id varchar(20),
+	reg_no varchar(20),
+	primary key(driver_id, reg_no),
+	foreign key(driver_id) references person(driver_id) on update cascade on delete cascade,
+	foreign key(reg_no) references car(reg_no) on update cascade on delete cascade
+)
+
+create table participated(
+	driver_id varchar(20),
+	reg_no varchar(20),
+	rep_no int,
+	damage_amt int,
+	primary key(driver_id, reg_no, rep_no),
+	foreign key(driver_id) references person(driver_id) on update cascade on delete cascade,
+	foreign key(reg_no) references car(reg_no) on update cascade on delete cascade,
+	foreign key(rep_no) references accident(rep_no) on update cascade on delete cascade
+)
+
+
+insert into person values ('d101', 'srujan', 'vijayapura');
+insert into person values ('d102', 'john smith', 'china');
+insert into person values ('d103', 'stehphen', 'mulki');
+insert into person values ('d104', 'thrishul', 'london');
+insert into person values ('d105', 'rakesh', 'hubli');
+select * from person
+
+insert into car values('ka12', 'defender', '1989-02-01');
+insert into car values('ka13', 'bmw', '1999-12-11');
+insert into car values('ka14', 'bugati', '1979-06-13');
+insert into car values('ka15', 'audi', '1999-05-15');
+insert into car values('ka16', 'mercedes', '2000-10-08');
+select * from car
+
+insert into accident values('101', '1989-02-01', 'vijayapura');
+insert into accident values('102', '1979-12-11', 'mulki');
+insert into accident values('103', '1969-11-12', 'karkala');
+insert into accident values('104', '1959-10-13', 'manglore')
+insert into accident values('105', '1949-09-06', 'udupi');
+select * from accident
+
+insert into	owns values('d101', 'ka12');
+insert into	owns values('d102', 'ka13');
+insert into	owns values('d103', 'ka14');
+insert into	owns values('d104', 'ka15');
+insert into	owns values('d105', 'ka16');
+select * from owns
+
+insert into participated values('d101', 'ka12', 101, 7000);
+insert into participated values('d102', 'ka13', 102, 8000);
+insert into participated values('d103', 'ka14', 103, 9000);
+insert into participated values('d104', 'ka15', 104, 1000);
+insert into participated values('d105', 'ka16', 105, 3000);
+select * from participated
+
+/* Find the total number of people who owned cars that were involved in accidents in 1989. */
+select count(*) as No_of_Accidents
+from accident a, participated p
+where a.rep_no=p.rep_no
+and year(a.acc_date)='1989'
+
+/* Find the number of accidents in which the cars belonging to "John Smith" were involved. */
+select count(*) as Car_belonging
+from person p1, participated p2
+where p1.driver_id=p2.driver_id
+and p1.fname='john smith'
+
+/* Update the damage amount for the car with reg number "KA-12" in the accident with report number 1 to $3000. */
+update participated
+set damage_amt=5000
+where reg_no='ka12' and rep_no=101
+select * from participated
+
+
+
+
+

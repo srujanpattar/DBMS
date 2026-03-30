@@ -1,0 +1,100 @@
+create database bkk_shop;
+use bkk_shop;
+
+create table author (
+    authorid int primary key,
+    aname varchar(20)
+);
+
+create table publisher (
+    pubid int primary key,
+    pname varchar(20)
+);
+
+create table catalogue (
+    bookid int primary key,
+    pubid int,
+    authorid int,
+    price int,
+    foreign key (pubid) references publisher(pubid),
+    foreign key (authorid) references author(authorid)
+);
+
+create table order_det (
+    ordno int,
+    bookid int,
+    qty int,
+    primary key (ordno, bookid),
+    foreign key (bookid) references catalogue(bookid)
+);
+
+-- author
+insert into author values (110, 'elmasri');
+insert into author values (111, 'sebesta');
+insert into author values (113, 'bharath k');
+insert into author values (114, 'willy z');
+insert into author values (115, 'salma');
+select * from author
+
+-- publisher
+insert into publisher values (201, 'mcgraw');
+insert into publisher values (202, 'pearson');
+insert into publisher values (203, 'gkp');
+insert into publisher values (204, 'meditech');
+insert into publisher values (205, 'sun');
+select * from publisher
+
+-- catalogue
+insert into catalogue values (301, 201, 111, 300);
+insert into catalogue values (302, 202, 111, 400);
+insert into catalogue values (303, 203, 110, 600);
+insert into catalogue values (304, 204, 113, 100);
+insert into catalogue values (305, 205, 114, 1000);
+insert into catalogue values (306, 201, 110, 1500);
+insert into catalogue values (307, 205, 115, 100);
+select * from catalogue
+
+-- order_det
+insert into order_det values (1, 301, 10);
+insert into order_det values (1, 302, 6);
+insert into order_det values (1, 307, 23);
+insert into order_det values (2, 301, 15);
+insert into order_det values (2, 304, 11);
+insert into order_det values (3, 304, 15);
+insert into order_det values (4, 301, 3);
+insert into order_det values (4, 305, 8);
+insert into order_det values (5, 303, 20);
+insert into order_det values (5, 306, 6);
+insert into order_det values (5, 305, 7);
+select * from order_det
+
+/* Find the author of the book which has maximum sales */ 
+select a.authorid, a.aname
+from author a, catalogue c, order_det o
+where a.authorid = c.authorid
+and c.bookid = o.bookid
+group by a.authorid, a.aname, c.bookid
+having sum(o.qty) >= all (
+    select sum(qty)
+    from order_det
+    group by bookid
+);
+
+/* Increase the price of the books published by a specific publisher by 10% */
+update catalogue
+set price = price * 1.1
+where pubid in (
+    select pubid
+    from publisher
+    where pname = 'pearson'
+);
+
+/* Find the number of orders for the book that has minimum sales. */
+select count(*)
+from order_det
+where bookid = (
+    select top 1 bookid
+    from order_det
+    group by bookid
+    order by sum(qty)
+);

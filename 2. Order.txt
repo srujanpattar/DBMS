@@ -1,0 +1,105 @@
+create database sahannn;
+use sahannn;
+
+create table customer(
+    cust_id int primary key,
+    cname varchar(20),
+    city varchar(20)
+);
+
+create table orderr(
+    order_id int primary key,
+    order_date date,
+    cust_id int,
+    order_amt int,
+    foreign key(cust_id) references customer(cust_id)
+    on delete cascade on update cascade
+);
+
+create table warehouse(
+    wareHouse int primary key,
+    city varchar(20)
+);
+
+create table item(
+    item_id int primary key,
+    price int
+);
+
+create table order_item(
+    order_id int,
+    item_id int,
+    qty int,
+    primary key(order_id, item_id),
+    foreign key(order_id) references orderr(order_id) on delete cascade on update cascade,
+    foreign key(item_id) references item(item_id) on delete cascade on update cascade
+);
+
+create table shipment(
+    order_id int,
+    wareHouse int,
+    ship_date date,
+    primary key(order_id, wareHouse),
+    foreign key(order_id) references orderr(order_id) on delete cascade on update cascade,
+    foreign key(wareHouse) references warehouse(wareHouse)on delete cascade on update cascade
+);
+
+insert into customer values (1, 'A', 'city1');
+insert into customer values (2, 'B', 'city2');
+select * from customer
+
+insert into orderr values (101, '2026-01-01', 1, 100);
+insert into orderr values (102, '2026-01-02', 1, 200);
+insert into orderr values (103, '2026-01-03', 2, 300);
+insert into orderr values (104, '2026-01-04', 1, 150);
+select * from orderr
+
+insert into item values (201, 10);
+insert into item values (202, 20);
+insert into item values (203, 30);
+select * from item
+
+insert into order_item values (101, 201, 1);
+insert into order_item values (101, 202, 1);
+insert into order_item values (102, 201, 1);
+insert into order_item values (102, 203, 1);
+insert into order_item values (103, 201, 1);
+insert into order_item values (103, 202, 1);
+insert into order_item values (103, 203, 1);
+insert into order_item values (104, 201, 1);
+select * from order_item
+
+insert into warehouse values (1, 'W1');
+insert into warehouse values (2, 'W2');
+select * from warehouse
+
+insert into shipment values (101, 1, '2026-01-01');
+insert into shipment values (102, 2, '2026-01-02');
+insert into shipment values (103, 1, '2026-01-03');
+insert into shipment values (104, 2, '2026-01-04');
+select * from shipment
+
+/* Produce a listing: CUSTNAME, #oforders, AVG_ORDER_AMT, where the middle
+column is the total numbers of orders by the customer and the last column is the
+average order amount for that customer. */
+select c.cname, count(o.order_id) as NO_of_Orders, avg(o.order_amt) as Avg_amt
+from customer c, orderr o
+where c.cust_id=o.cust_id
+group by c.cname
+
+/*  For each item that has more than two orders , list the item, number of orders that are
+shipped from atleast two warehouses and total quantity of items shipped */
+select oi.item_id, count(oi.order_id) as No_of_orders
+from order_item oi, shipment s
+where oi.order_id=s.order_id
+group by oi.item_id
+having count(oi.item_id) >2 and count(s.order_id) > 2
+
+
+/* List the customers who have ordered for every item that the company produces */
+select c.cname, count(o.order_id) as No_of_orders
+from customer c, orderr o, order_item oi
+where c.cust_id=o.cust_id
+and o.order_id=oi.order_id
+group by c.cname
+having count(oi.item_id) = (select count(*) from item) 
